@@ -1,0 +1,1033 @@
+---SQL---
+
+use company_db;
+DROP TABLE IF EXISTS employees;
+CREATE TABLE employees (
+    employee_id INT PRIMARY KEY,
+    employee_name VARCHAR(100),
+    department VARCHAR(50),
+    salary DECIMAL(10, 2)
+);
+
+
+INSERT INTO employees (employee_id, employee_name, department, salary) VALUES
+(1, 'Alice', 'HR', 50000.00),
+(2, 'Bob', 'IT', 75000.00),
+(3, 'Charlie', 'IT', 80000.00),
+(4, 'Diana', 'Finance', 60000.00),
+(5, 'Evan', 'Finance', 65000.00),
+(6, 'Fiona', 'HR', 52000.00),
+(7, 'George', 'IT', 90000.00),
+(8, 'Hannah', 'Marketing', NULL);
+
+#--Total number of employees---
+SELECT COUNT(*) AS total_employees FROM employees;
+
+#--EXPECTED RESULT--
+#--8--
+
+
+#---NUMBER OF EMLOYEES HAVING SALARY VALUE---
+
+SELECT COUNT(salary) As employees_with_salary FROM employees;
+
+#--RESULT--
+--7--
+
+
+#--CALCULATE TOTAL SALARY--
+
+SELECT sum(salary) AS total_salary FROM employees;
+
+#---RESULT--
+472000.00
+
+ 
+#-- CALCULATE AVERAGE SALARY--
+
+SELECT avg(salary) AS average_salary FROM employees;
+
+#--RESULT--
+#--67428.571429
+
+
+#---HIGHEST SALARY ----
+
+SELECT MAX(salary) AS maximum_salary FROM employees;
+
+#--RESULT--
+90000.00
+
+
+#---LOWEST SALARY----
+
+SELECT MIN(salary) AS minimum_salary FROM employees;
+
+#---RESULT--
+50000.00
+
+
+ #--NUMBER OF EMPLOYEES IN EACH DEPARTMENT--
+
+ SELECT department, count(*) AS employee_count FROM employees GROUP BY department;
+
+#-- RESULT--
+
+department    count
+HR	        2
+IT	        3
+Finance	        2
+Marketin        1
+
+
+
+#--TOTAL SALARY FOR EACH DEPARTMENT--
+
+SELECT department,SUM(salary) AS avg_department_salary FROM employees GROUP BY department;
+
+#-- RESULT--
+
+department         avg_department_salary
+HR	                 102000.00
+IT	                 245000.00
+Finance	                 125000.00
+Marketing	 
+
+
+
+#--HIGHEST AND LOWEST SALARY IN EACH DEPARTMENT--
+
+SELECT department,MAX(salary) AS MAXIMUM_salary,MIN(salary) AS minimum_salary FROM employees GROUP BY department;
+
+#-- RESULT--
+
+department   MAXIMUM_salary    minimum_salary
+HR	       52000.00	         50000.00
+IT	       90000.00	         75000.00
+Finance	       65000.00	         60000.00
+Marketing
+
+
+ 
+#-- EMPLOYEES SALARY GREATER THAN 60000--
+
+SELECT * FROM employees WHERE salary > 60000;
+
+#--RESULT--  
+
+employee_id   employee_name      department         salary
+2	            Bob	             IT	            75000.00
+3	            Charlie	     IT             80000.00
+5	            Evan	     Finance	    65000.00
+7	            George	     IT	            90000.00
+			
+
+
+#--DEPERTMENT AVERAGE SALARY GREATER THAN 60000--
+
+SELECT department, AVG(salary) AS avg_salary FROM employees GROUP BY department  HAVING AVG(salary) >60000
+
+#---RESULT---
+
+department    avg_salary
+IT	      81666.666667
+Finance	      62500.000000 
+
+
+
+#--- DEPARTMENT HAVING MORE THAN 2 EMPLOYEES---
+
+SELECT department,COUNT(*) AS num_employees FROM employees GROUP BY department HAVING count(*) >2;
+
+#--RESULT--
+
+department   num_employees
+IT	         3
+
+
+
+#--ONE QUERY WITH MULTIPLE AGGREGATE FUNCTION--
+
+SELECT department,
+COUNT(*) AS total_staff,
+SUM(salary) AS total_payroll,
+AVG(salary) AS avg_pay,
+MIN(salary) AS min_pay,
+MAX(salary) AS max_pay
+FROM employees 
+GROUP BY department;
+
+#---RESULT---
+
+department   total_staff     total_payroll     avg_pay           min_pay           max_pay
+HR	         2	       102000.00	51000.000000	  50000.00	    52000.00
+IT	         3	       245000.00        81666.666667	  75000.00	    90000.00
+Finance    	 2	       125000.00        62500.000000      60000.00	    65000.00
+Marketing	 1				
+
+
+
+
+#---PYTHON FUNCTION----
+
+
+#--simple funtion ---
+
+def display_welcome():
+    print(" welcome to python programmimg:")
+display_welcome()
+
+#--OUTPUT--
+
+ welcome to python programmimg:
+
+#---Function with parameters---
+
+def add_numbers(a,b):
+    print("sum:",a+b)
+add_numbers(10,20) #--positional arguement
+add_numbers(b=30,a=15) #--keyword arguement
+
+#--OUTPUT--
+
+sum: 30
+sum: 45
+
+#--Default parameters--
+
+def greet_user(name="guest"):
+    print("Hello",name)
+greet_user()
+greet_user("Alice")
+
+#--OUTPUT--
+
+Hello guest
+Hello Alice
+
+
+#--Function using *args--
+
+
+def list_hobbies(*args):
+    print("Hobbies:")
+    for hobby in args:
+        print(hobby)
+list_hobbies("Readiing,Painting,Coding")
+
+#--output--
+
+Hobbies:
+Readiing,Painting,Coding
+
+#---Function using *kwargs---
+
+
+def display_profile(**kwargs):
+    print("user profile:",kwargs)
+    
+display_profile(name="john",age=22)
+
+#--Output--
+
+user profile: {'name': 'john', 'age': 22}
+
+#--Calculation and return execution stop demonstration--
+
+def calculate_square(number):
+    return number**2
+    print("This line will never execute because return stops execution.")
+result = calculate_square(5)
+print("square of 5:",result)
+
+#-- Output--
+
+square of 5: 25
+
+#---Function that accepets student details--
+
+def evaluate_student(name, mark):
+    if mark >= 50:
+        status = "Pass"
+    else:
+        status = "Fail"
+    return "student: " + name + ", mark: " + str(mark) + ", status: " + status
+
+print(evaluate_student("sara", 85))
+
+#--Output--
+
+student: sara, mark: 85, status: Pass
+
+#-- SCOPES---
+
+#--Global Scope variable--
+
+
+global_var = "I am Global"
+def scope_demo_outer():
+    enclosing_var = "I am Enclosing"
+    
+    def scope_demo_inner():
+        local_var = "I am Local"
+        
+        
+        print("\n--- Scope Access Inside Inner Function ---")
+        print("Local Scope:", (local_var))
+        print("Enclosing Scope:" ,(enclosing_var))
+        print("Global Scope:", (global_var))
+        
+# ---Built-in Scope demonstration--
+
+        sample_list = [1, 2, 3]
+        print("Built-in len():" ,(len(sample_list)))
+        print("Built-in type():", (type(sample_list)))
+
+    scope_demo_inner()
+
+scope_demo_outer()
+
+#--output--
+
+#--- Scope Access Inside Inner Function ---
+Local Scope: I am Local
+Enclosing Scope: I am Enclosing
+Global Scope: I am Global
+Built-in len(): 3
+Built-in type(): <class 'list'>
+
+
+#---Variable shadowing---
+
+var_name = "Global Version"
+def shadowing_demo():
+    var_name = "Local Version"
+    print("\nInside functionaccessing variable:",var_name)
+
+shadowing_demo()
+print("Outside dunction accesingvariable:",var_name)
+
+#--output---
+
+Inside functionaccessing variable: Local Version
+Outside dunction accesingvariable: Global Version
+
+
+SQL - TASK
+
+USE company_db;
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS departments;
+CREATE TABLE departments(
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(50) NOT NULL
+);
+CREATE TABLE employees(
+    employee_id INT PRIMARY KEY,
+    employee_name VARCHAR(50),
+    department_id INT,
+    salary DECIMAL(10,2),
+    FOREIGN KEY (department_id) REFERENCES departments(department_id)
+    );
+
+INSERT INTO departments (department_id, department_name) VALUES
+(101, 'HR'),
+(102, 'IT'),
+(103, 'Marketing'),
+(104, 'Finance');
+
+INSERT INTO employees (employee_id, employee_name, department_id, salary) VALUES
+(1, 'Alice', 101, 50000.00),
+(2, 'Bob', 102, 75000.00),
+(3, 'Charlie', 102, 85000.00),
+(4, 'Diana', 103, 60000.00),
+(5, 'Evan', 103, 62000.00),
+(6, 'Fiona', 101, 48000.00),
+(7, 'George', 102, 90000.00),
+(8, 'Hannah', 104, 55000.00);
+
+#--SUBQUERY --
+
+#--Employee with highest salary--
+
+SELECT * FROM employees 
+WHERE salary = (SELECT MAX(salary) FROM employees);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+7	     George	    102	           90000.00
+
+
+#--Employee salary greater than average salary--
+
+SELECT * FROM employees 
+WHERE salary  > (SELECT AVG(salary) FROM employees);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+2	     Bob	    102	           75000.00
+3	     Charlie        102	           85000.00
+7	     George	    102	           90000.00 
+
+
+#--Employee with minimum salary--
+
+SELECT * FROM employees 
+WHERE salary = (SELECT MIN(salary) FROM employees);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+6	     Fiona	    101	           48000.00
+
+
+#--Employees who belong to departments with specific dept ids using IN multi row subquery--
+
+SELECT * FROM employees
+WHERE department_id IN (
+SELECT department_id FROM departments 
+WHERE department_name IN('IT','Marketing')
+);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+2	     Bob	    102	           75000.00
+3	     Charlie        102	           85000.00
+4	     Diana	    103            60000.00
+5	     Evan	    103        	   62000.00
+7	     George	    102	           90000.00 
+
+
+#---Employees whose salary is greater than any salary from selected dept---
+
+SELECT * FROM employees
+WHERE salary > ANY (SELECT salary  FROM employees
+WHERE department_id = 101
+);
+
+#---OUTPUT---
+employee_id  employee_name  department_id  salary
+1	     Alice	    101	           50000.00
+2	     Bob	    102	           75000.00
+3	     Charlie	    102	           85000.00
+4	     Diana	    103	           60000.00
+5	     Evan	    103	           62000.00
+7	     George	    102	           90000.00
+8	     Hannah	    104	           55000.00
+
+
+#---Employees whose salary is greater than all salary from selected dept---
+
+SELECT * FROM employees
+WHERE salary > ALL (SELECT salary  FROM employees
+WHERE department_id = 101
+);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+2	     Bob	    102	           75000.00
+3	     Charlie	    102	           85000.00
+4	     Diana	    103            60000.00
+5	     Evan	    103	           62000.00
+7	     George	    102	           90000.00
+8	     Hannah	    104	           55000.00
+
+
+#--Depatrments atleast with one employee--
+
+SELECT * FROM departments
+WHERE department_id IN(
+SELECT department_id FROM employees 
+WHERE department_id IS NOT NULL
+);
+
+#--OUTPUT--
+department_id  department_name
+101	       HR
+102	       IT
+103            Marketing
+104	       Finance
+
+ 
+#--Emloyees whose salary is greater than average salary of their own department--
+
+SELECT e1.*
+FROM employees e1
+WHERE e1.salary > (SELECT AVG(e2.salary)
+FROM employees e2 
+WHERE E2.department_id = e1.department_id
+);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+1	     Alice	    101	           50000.00
+3	     Charlie	    102	           85000.00
+5	     Evan	    103	           62000.00
+7	     George	    102	           90000.00 
+
+
+#--Highest paid employee in each department--
+
+SELECT e1.*
+FROM employees e1
+WHERE e1.salary = (SELECT MAX(e2.salary)
+FROM employees e2 
+WHERE E2.department_id = e1.department_id
+);
+
+#--OUTPUT--
+employee_id  employee_name  department_id  salary
+1	     Alice	    101	           50000.00
+5	     Evan	    103	           62000.00
+7	     George	    102	           90000.00
+8	     Hannah	    104	           55000.00
+
+
+#-- PYTHON---
+
+#--String containing a persons full name--
+
+full_name = "John doe"
+print("Original name:",full_name) 
+
+ #--OUTPUT--
+Original name: John doe 
+
+
+#---String concatination using + -- 
+
+first_name= "John"
+last_name = "Doe"
+Concatenated = first_name + " " + last_name
+print("Concatenation:",Concatenated) 
+
+#--OUTPUT--
+Concatenation: John Doe
+
+
+#--String repitition using *--
+
+repeated = "Echo " * 3
+print("Repitition:",repeated)
+
+#--OUTPUT--
+Repitition: Echo Echo Echo 
+
+
+# ---Access individual characters using indexing--
+
+first_char = "John_doe"[0]
+print("first character indexing:",first_char)
+
+#--OUTPUT--
+first character indexing: J
+
+
+#--Strings are immutable--
+
+name = "John"
+print("Strings are immutable,original remains:",name)
+
+
+name = "John"
+name[0] = M
+print("Strings are immutable,original remains:",name)
+
+#--OUTPUT--
+Strings are immutable,original remains: John
+
+    name[0] = M  #--CANNOT CHANGE J TO M IN STRING,THROWS ERROR
+              ^
+NameError: name 'M' is not defined #--SHOWS STRINGS ARE IMMUTABLE--  
+
+
+#---Sring conversion into upper,lower,title case,capitalize---
+
+full_name = "John doe"
+print("Uppercase:",full_name.upper())
+print("Lowercase:",full_name.lower())
+print("Titlecase:",full_name.title())
+print("Capitalized:",full_name.capitalize())
+
+#---OUTPUT---
+Uppercase: JOHN DOE
+Lowercase: john doe
+Titlecase: John Doe
+Capitalized: John doe
+
+
+#--Position of substring--
+
+full_name = "John doe"
+pos = full_name.find("hn")
+print("Position of 'hn':",pos)
+
+#--OUTPUT--
+Position of 'hn': 2
+
+
+#--Count the occurance of a substring--
+
+full_name = "John doe"
+count_h = full_name.count("h")
+print("Occurance of 'h':",count_h)
+
+#--OUTPUT--
+Occurance of 'h': 1
+
+
+#--Split the sentence  into list of words-- 
+
+sentence = "Python string operations assignment task"
+words_list = sentence.split("")
+print("Split into list:",words_list)
+
+#--OUTPUT--
+#--Split into list: ['Python', 'string', 'operations', 'assignment', 'task']--
+
+
+#--List of word into string--
+
+words_list = ["Python", "string", "operations", "assignment", "task"]
+joined_string = " ".join(words_list)
+print("Joined string:",joined_string)
+
+#--OUTPUT--
+Joined string: Python string operations assignment task
+
+
+#--String starts with ,ends with--
+
+full_name = "John doe"
+print("Starts with 'Jo':",full_name.startswith("Jo"))
+print("Ends with 'oe':",full_name.endswith("oe"))
+
+#--OUTPUT-
+Starts with 'Jo': True
+Ends with 'oe': True 
+
+
+#==String contains only alphabet--
+
+subject = "Python"
+print("Python contains only alphabets:",subject.isalpha())
+
+#--OUTPUT--
+Python contains only alphabets: True
+
+
+#==String contains only digits--
+
+digits_only = "1234567890"
+print( "digits_only  contains only diglt:",digits_only.isdigit())
+
+#--OUTPUT--
+digits_only  contains only diglt: True
+
+
+#--Contains only alphabet and number
+
+alphabet_numeric = "Python3"
+print(f" '{alphabet_numeric}' is alphanumeric:",alphabet_numeric.isalnum())
+
+#--OUTPUT--
+ 'Python3' is alphanumeric: True
+
+
+#---Formatted message using f string--
+
+name = "John" 
+age = 22
+course = "python"
+formatted_message =f"Hello,my name is {name}, i am {age},years old and learning {course}"
+print("f-string messge:",formatted_message)
+
+#--OUTPUT--
+f-string messge: Hello,my name is John, i am 22,years old and learning python
+
+
+#--Use of escape characters--
+
+address_line= "Delivey address:\n\tJohn Doe\n\t123 Main street\n\tcity center"
+print(address_line)
+
+#--OUTPUT--
+Delivey address:
+        John Doe
+        123 Main street
+        city center
+
+
+
+#--MINI TASK--
+
+student_name = "alexander smith"
+course = "master of computer applications"
+department = "Computer Science"
+roll_number = "1029384"
+marks = "88.5"
+#----Student name to uppercase\course to title----
+
+print(f"Student Name (Uppercase): {student_name.upper()}")
+print(f"Course (Title Case): {course.title()}")
+
+#----Roll number contains only digit---
+
+roll_digits = roll_number.isdigit()
+print(f"Roll number ({roll_number}) contains only digits: {roll_digits}")
+
+#--Name starts with a--
+
+starts_with = student_name.startswith("a")
+print(f"Name starts with 'a': {starts_with}") 
+
+#--Course ends with application--
+
+ends_with = course.endswith("applications")
+print(f"Course ends with 'applications': {ends_with}")
+
+#--Split name--
+
+name_words = student_name.split(" ")
+print(f"Name splits into words: {name_words}") 
+
+#--Hyphenated name--
+
+hyphenated_name = "-".join(name_words)
+print(f"Name joined with hyphen: {hyphenated_name}")
+
+
+
+#--OUTPUT--
+
+Student Name (Uppercase): ALEXANDER SMITH
+Course (Title Case): Master Of Computer Applications
+Roll number (1029384) contains only digits: True
+Name starts with 'a': True
+Course ends with 'applications': True
+Name splits into words: ['alexander', 'smith']
+Name joined with hyphen: alexander-smith
+
+
+#--Displaying all details using f string-- 
+
+students_summary = f"""Name: {student_name.titlt()}
+Course: {course.title()}
+Department: {department}
+Roll no: {roll_number}
+marks: {marks}"""
+print(students_summary)
+
+#--OUTPUT--
+Name: Alexander Smith
+Course: Master Of Computer Applications
+Department: Computer Science
+Roll no: 1029384
+marks: 88.5
+
+
+
+#--TRANSACTION--
+#-- CREATING TABLE NAMED ACCOUNT--
+
+CREATE DATABASE bank_db;
+USE bank_db;
+CREATE TABLE accounts(
+account_id INT PRIMARY KEY,
+account_holder VARCHAR(100) NOT NULL,
+balance DECIMAL(10,2) NOT NULL
+);
+
+#--Inserting record--
+
+INSERT INTO accounts (account_id,account_holder,balance) VALUES
+(1,'Alice Smith',5000.00),
+(2,'Bob Johnson',3000.00),
+(3,'Charlie Brown',1500.00),
+(4,'Diane Prince',7500.00),
+(5,'Evan Wright',2000.00);
+
+SELECT *FROM accounts;  #-- VERIFY INITIAL DATA--
+
+#--DISABLE AUTOCOMMIT--
+
+SET AUTOCOMMIT = 0;
+
+#--UPDATE AND USE COMMIT--
+
+UPDATE accounts SET balance = balance + 500 WHERE account_id = 1;
+COMMIT;
+
+SELECT *FROM accounts; #--VERIFY COMMIT--
+
+#--ANOTHER UPDATE --
+
+UPDATE accounts SET balance = balance -1000 WHERE account_id = 1;
+SELECT *FROM accounts;
+ 
+#--REVERSE THE UPDATE--
+
+ROLLBACK;
+SELECT * FROM accounts;   #--VERIFY AFTER ROLLBACK--
+
+
+#--SAVEPOINT --
+
+START TRANSACTION;
+UPDATE accounts SET balance = balance + 200 WHERE account_id = 4;
+#--CREATING SAVEPOINT--
+SAVEPOINT sp1;
+
+UPDATE accounts SET balance = balance + 300 WHERE account_id = 4;
+SELECT * FROM accounts;
+COMMIT;
+
+
+#---TRANSACTION - MONEY SCENARIO---
+
+START TRANSACTION;
+
+#--VERIFY INITIAL TRANSACTION--
+SELECT *FROM accounts WHERE account_id IN (1,2);
+
+#--DEDUCT 1000--
+
+UPDATE  accounts SET balance = balance -1000 WHERE account_id=1;
+#--ADD 1000--
+
+UPDATE  accounts SET balance = balance +10000 WHERE account_id= 2;
+COMMIT;
+SELECT *FROM ACCOUNTS WHERE account_id IN (1,2);  #--VERITYING FINAL BALANCE--
+
+ACID Properties Explanation:
+
+​Atomicity ("All or Nothing"): Ensures that all operations within a transaction are 
+completed successfully. If any operation fails, the entire transaction is rolled back, 
+leaving the database unchanged.
+
+Consistency: Ensures that a transaction brings the database from one valid state to 
+another, maintaining all predefined data integrity rules and constraints.
+
+​Isolation: Ensures that concurrently executing transactions do not interfere with 
+each other, giving each transaction an isolated execution space.
+
+​Durability: Guarantees that once a transaction is committed, its changes are saved 
+permanently in non-volatile memory, even in the event of a system crash.
+
+How the Money Transfer Scenario Demonstrates Atomicity: 
+
+​In the money transfer scenario, deducting ₹1000 from Account 1 and adding ₹1000 to 
+Account 2 are combined into a single atomic transaction. If the system fails after 
+deducting money from Account 1 but before crediting Account 2, ROLLBACK ensures that 
+the deduction is reversed. Money is never lost or created out of thin air—either both
+operations succeed together (COMMIT) or neither happens (ROLLBACK).
+
+
+#---PYTHON ----
+
+#---CREATING AND WRITING FILE---
+
+file =open("student.txt","w")
+file.write("Alice,20,Grade A\n")
+file.write("Bob,21,Grade B\n")
+file.write("Charlie,19,Grade A\n")
+file.write("David,22,Grade c\n")
+file.write("Eva,20,Grade B\n")
+file.close()
+
+#--READING A FILE--
+
+file = open("student.txt","r")
+print(file.read())
+file.close()
+
+#--output--
+Alice,20,Grade A
+Bob,21,Grade B
+Charlie,19,Grade A
+David,22,Grade c
+Eva,20,Grade B
+
+#--READ USING readline()--
+
+file = open("student.txt","r")
+print(file.readline())
+print(file.readline())
+file.close()
+
+#--OUTPUT--
+Alice,20,Grade A
+
+Bob,21,Grade B
+
+
+#--READ USING readlines()--
+
+file = open("student.txt","r")
+print(file.readlines())
+file.close()
+
+#--output--
+['Alice,20,Grade A\n', 'Bob,21,Grade B\n', 'Charlie,19,Grade A\n', 'David,22,Grade c\n', 'Eva,20,Grade B\n']
+
+#--FILE CURSOR OPERATION--
+
+#--initial cursor position--
+file = open("student.txt","r")
+print(f"Initial cursor position:{file.tell()}")
+#--output--
+Initial cursor position:0
+
+#--read first line--
+print(f"first line:{file.readline()}")
+#--output--
+first line:Alice,20,Grade A
+
+#--after reading one line--
+print(f"Cursor position after reading:{file.tell()}")
+#--output--
+Cursor position after reading:0
+
+#---cursor back to begining---
+file.seek(0)
+print(f"Cursor position after seek(0):{file.tell()}")
+print(f"File after seek:{file.readline()}")
+file.close()
+
+#--output--
+Cursor position after reading:0
+Cursor position after seek(0):0
+File after seek:Alice,20,Grade A
+
+#---WRITING AND APPENDING---
+
+ 
+file = open("student.txt","a")
+file.write("Frank,23,Grade A\n")
+file.write("Grace,21,Grade C\n")
+file.close
+
+print("Updated student records")
+file = open ("student.txt","r")
+print(file.read())
+file.close()
+
+#--FILE MODES AND WRITABLE CHECK--
+
+#--r= read mode
+file_r = open("student.txt","r")
+print(f"Is read mode writable:{file_r.readline()}")
+file_r.close()  #-- False,no read mode is not writable it can only read----
+
+#--w= write mode--
+file_w = open("student.txt","w")
+print(f"Is write mode writable:{file_w.writable()}")
+file_w.close()  #--True write mode is writable-----
+
+#--a= append mode--
+file_a = open("student.txt","a")
+print(f"Is append mode writable:{file_a.writable()}")
+file_a.close() #---Is append mode writable:True---
+
+#--x= create mode--
+file_x = open("new_file.txt","a")
+print(f"Is create mode writable:{file_x.writable()}")
+file_x.close() #----Is create mode writable:True--
+
+#--REWRITING USING OPEN()---
+
+with open("students.txt","w") as file:
+    file.write("John,22,Grade A\n")
+    file.write("Jane,21,Grade b\n")
+print(f"File closed outside with the block {file.closed}")
+#--File closed outside with the block True
+
+#--EXCEPTIONAL HANDLING---
+#--TRY - EXCEPT ---
+
+#--Zerodivisionerror--
+try:
+    num1 = float(input("Enter numerator:"))
+    num2 = float(input("Enter denomenator:"))
+    result = num1/num2
+    print(f"Result: {result}")
+except ZeroDivisionError:
+    print("Error:Cnnot divide by zero")
+
+#--Valueerror---
+try:
+    number = int(input("\nEnter a intiger"))
+    print(f"you entered integer: {number}")
+except ValueError:
+    print("Error:Invalid input!enter integer")
+
+#--typeerror--
+
+try:
+    text = "Age:"
+    age = 25
+    result = text + age
+except TypeError:
+    print("\nError,string and integer cant concatenate")
+
+#--try-except finally--
+file = None
+try:
+    file = open ("Sample.txt","w")
+    file.write("try-exceptfinally.")
+    print(f"Data successfully written.")
+except IOError as e:
+    print(f"An error occured: {e}")
+finally:
+    if file and not file.closed:
+        file.close()
+    print("Operation compelete")
+
+
+#--Dynamic file readingwith error handling--
+
+filename =input("Enter a file name:")
+try:
+    with open(filename,"r") as f:
+        print("File content")
+        print(f.read())
+except FileNotFoundError:
+        print(f"Error: The '{filename}' not found")
+except PermissionError:
+        print("Error :You dont have permission to access this")
+except Exception as e:
+        print(f"An unexpectederror:{e}")
+finally:
+        print("File reading process compeleted")
+
+
+#---MINI TASK---
+
+#--COLLECT STUDENT INFO ,WRITE TO STUDENT.TXT AND DISPLAT---
+
+def student_file_manager():
+
+    try:
+        name = input("Enter student name: ")
+        if not name:
+            raise ValueError("Name cannot be empty")
+        
+        age = int(input("Enter student age: "))
+        mark = float(input("Enter student mark: "))
+        file = open("students.txt", "a")         #--student info---
+        file.write(f"{name}, {age}, {mark}\n")
+        file.close()
+        
+# Display all entries
+        print("\nAll Recorded Student Entries:")
+        file = open("students.txt", "r")
+        print(file.read())
+        file.close()
+
+    except ValueError as e:
+        print(f"Error: {e}")
+student_file_manager()
+
+
+
+
+
